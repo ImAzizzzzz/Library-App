@@ -1,0 +1,21 @@
+<div class="buy-container">
+  <button class="back-btn" (click)="goBack()">← Back</button>
+
+  <div *ngIf="loading" class="loading">Loading book...</div>
+
+  <div *ngIf="!loading && book" class="buy-card">
+    <h1>Buy: {{ book.title }}</h1>
+    <p *ngIf="book.authorDetails">by {{ (book.authorDetails[0]?.name || book.authors?.[0]?.name) }}</p>
+
+    <p>We’ll show purchasing options from third-party stores. For now, search external stores for this title.</p>
+    <div class="actions">
+      <button class="btn-purchase-large" (click)="goToStore()">Search Stores</button>
+      <button (click)="goBack()">Back to Library</button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !book" class="no-book">
+    <p>Book not found.</p>
+    <button (click)="goBack()">Back to Library</button>
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="borrow-container">
+  <button class="back-btn" (click)="goBack()">← Back</button>
+
+  <div *ngIf="loading" class="loading">Loading book...</div>
+
+  <div *ngIf="!loading && book" class="borrow-card">
+    <h1>Borrow: {{ book.title }}</h1>
+    <p *ngIf="book.authorDetails">by {{ (book.authorDetails[0]?.name || book.authors?.[0]?.name) }}</p>
+
+    <div *ngIf="!success" class="borrow-form">
+      <label>
+        Your name
+        <input type="text" [(ngModel)]="name" placeholder="Full name">
+      </label>
+      <label>
+        Email
+        <input type="email" [(ngModel)]="email" placeholder="you@example.com">
+      </label>
+      <button class="btn-borrow-large" (click)="submitBorrow()" [disabled]="!name || !email">Confirm Borrow</button>
+    </div>
+
+    <div *ngIf="success" class="borrow-success">
+      <h2>Request Submitted ✅</h2>
+      <p>Thanks, {{ name }} — we have recorded your borrow request for <strong>{{ book.title }}</strong>.</p>
+      <button (click)="goBack()">Back to Library</button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !book" class="no-book">
+    <p>Book not found.</p>
+    <button (click)="goBack()">Back to Library</button>
+  </div>
+</div>

@@ -1,0 +1,146 @@
+<div class="all-books-container">
+    
+
+    <!-- Search Bar (dynamic) -->
+    <app-search-bar (title-search)="onTitleSearch($event)" (dynamic-search)="onDynamicSearch($event)" (year-search)="onYearSearch($event)" (reset-search)="onReset()">
+    </app-search-bar>
+
+    <!-- Search Results View -->
+    <div *ngIf="!loading && isSearching" class="search-results-view">
+        <div class="section-header">
+            <h2>Search Results
+                <span class="result-count" *ngIf="searchResults.length > 0">{{ searchResults.length }} books found</span>
+            </h2>
+        </div>
+
+        <div *ngIf="searchResults.length === 0" class="no-results">
+            <h3>No Books Found</h3>
+            <p>Try different keywords or clear your search.</p>
+            <button class="browse-btn" (click)="onReset()">Browse Library</button>
+        </div>
+
+        <div class="books-grid" *ngIf="searchResults.length > 0">
+            <div *ngFor="let book of searchResults; let i = index" class="book-card" [style.animation-delay]="i * 30 + 'ms'" (click)="viewBookDetails(book)">
+                <div class="book-cover">
+                    <img *ngIf="book.cover_i" [src]="getCoverImage(book.cover_i)" [alt]="book.title" loading="lazy" (error)="$any($event.target).style.display='none'">
+                    <div *ngIf="!book.cover_i" class="no-cover"> </div>
+                    <div class="book-overlay"><span class="view-details">View Details</span></div>
+                </div>
+                <div class="book-info">
+                    <h3>{{ book.title }}</h3>
+                    <p *ngIf="book.author_name" class="book-author">by {{ book.author_name[0] }}</p>
+                    <p *ngIf="book.first_publish_year" class="book-year">{{ book.first_publish_year }}</p>
+                    <div class="book-actions">
+                        <button class="btn-borrow" (click)="onBorrow($event, book)">Borrow</button>
+                        <button class="btn-purchase" (click)="onPurchase($event, book)">Buy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+        <button class="tab-btn" [class.active]="!selectedSection" (click)="clearFilter()">
+            All Categories
+        </button>
+        <button *ngFor="let section of bookSections" class="tab-btn"
+            [class.active]="selectedSection?.subject === section.subject" (click)="selectSection(section)">
+            {{ section.title }}
+            <span class="book-count">{{ section.books.length }}</span>
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-section">
+        <div class="spinner"></div>
+        <p>Loading books...</p>
+    </div>
+
+    <!-- Filtered View (Single Section) -->
+    <div *ngIf="!loading && selectedSection" class="filtered-view">
+        <div class="section-header">
+            <h2>{{ selectedSection.title }}</h2>
+            <span class="result-count">{{ selectedSection.books.length }} books</span>
+        </div>
+        <div class="books-grid">
+            <div *ngFor="let book of selectedSection.books; let i = index" class="book-card"
+                [style.animation-delay]="i * 40 + 'ms'" (click)="viewBookDetails(book)">
+                <div class="book-cover">
+                    <img *ngIf="book.cover_id" [src]="getCoverImage(book.cover_id)" [alt]="book.title" loading="lazy"
+                        (error)="$any($event.target).style.display='none'">
+                    <div *ngIf="!book.cover_id" class="no-cover">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="40"
+                            height="40">
+                            <path
+                                d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                        </svg>
+                    </div>
+                    <div class="book-overlay">
+                        <span class="view-details">View Details</span>
+                    </div>
+                </div>
+                <div class="book-info">
+                    <h3>{{ book.title }}</h3>
+                    <p *ngIf="book.first_publish_year" class="book-year">{{ book.first_publish_year }}</p>
+                    <div class="book-actions">
+                        <button class="btn-borrow" (click)="onBorrow($event, book)">Borrow</button>
+                        <button class="btn-purchase" (click)="onPurchase($event, book)">Buy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Sections View -->
+    <div *ngIf="!loading && !selectedSection" class="all-sections-view">
+        <div *ngFor="let section of bookSections" class="book-section">
+            <div class="section-header">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24"
+                        height="24">
+                        <path
+                            d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" />
+                    </svg>
+                    {{ section.title }}
+                </h2>
+                <button class="view-more-btn" (click)="selectSection(section)">
+                    View All
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16"
+                        height="16">
+                        <path fill-rule="evenodd"
+                            d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            <div class="section-grid">
+                <div *ngFor="let book of section.books.slice(0, 6); let i = index" class="book-card"
+                    [style.animation-delay]="i * 50 + 'ms'" (click)="viewBookDetails(book)">
+                    <div class="book-cover">
+                        <img *ngIf="book.cover_id" [src]="getCoverImage(book.cover_id)" [alt]="book.title"
+                            loading="lazy" (error)="$any($event.target).style.display='none'">
+                        <div *ngIf="!book.cover_id" class="no-cover">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="40"
+                                height="40">
+                                <path
+                                    d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                            </svg>
+                        </div>
+                        <div class="book-overlay">
+                            <span class="view-details">View Details</span>
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <h3>{{ book.title }}</h3>
+                        <p *ngIf="book.first_publish_year" class="book-year">{{ book.first_publish_year }}</p>
+                        <div class="book-actions">
+                            <button class="btn-borrow" (click)="onBorrow($event, book)">Borrow</button>
+                            <button class="btn-purchase" (click)="onPurchase($event, book)">Buy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
